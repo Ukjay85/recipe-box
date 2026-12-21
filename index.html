@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe box</title>
+<meta name="theme-color" content="#1d4a36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1d4a36;color:#fff;font:17px/1.55 Figtree,system-ui,sans-serif;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:520px;margin:0 auto;padding:28px max(5vw,20px)}
+img{width:112px;height:112px;border-radius:26px}
+h1{font:400 clamp(36px,9vw,48px)/1.05 "DM Serif Display",Georgia,serif;margin:0}
+p{margin:0;color:#cfe3d6}
+a.btn,button{display:flex;align-items:center;justify-content:center;min-height:56px;border:0;border-radius:14px;background:#e2432a;color:#fff;font:700 18px Figtree,system-ui,sans-serif;text-decoration:none;padding:12px 20px;cursor:pointer}
+a.btn:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ol{margin:0;padding-left:22px;color:#cfe3d6}
+ol li{margin:6px 0}
+ol b{color:#fff}
+.card{background:rgba(0,0,0,.18);border-radius:18px;padding:16px 18px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <img src="icon-192.png" alt="">
+ <h1 id="h">Recipe box</h1>
+ <p id="msg">Your recipes, cooked hands-free.</p>
+ <a class="btn" id="go" href="https://claude.ai/artifact/LMRRsduPTP8Pb45Y7Wa5cm">Open Recipe box</a>
+ <button id="install" class="hidden" type="button">Install on this phone</button>
+ <div class="card" id="how">
+  <ol>
+   <li>Install this app: tap <b>Install on this phone</b> above, or Chrome's <b>⋮</b> menu → <b>Add to Home screen</b> → <b>Install</b>.</li>
+   <li>On any recipe page or app, tap <b>Share</b> and pick <b>Recipe box</b>.</li>
+   <li>Recipe box opens with the recipe ready. Tap <b>Tidy it up</b>.</li>
+  </ol>
+ </div>
+</main>
+<script>
+{
+const APP='https://claude.ai/artifact/LMRRsduPTP8Pb45Y7Wa5cm';
+const hex=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2,'0')).join('');
+const q=new URLSearchParams(location.search);
+const shared=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join('\n').trim();
+if(shared){
+ const m=shared.match(/https?:\/\/[^\s"'<>]+/i);
+ let target='';
+ if(m)target=APP+'#add-u-'+hex(m[0]);
+ else if(shared.length<=12000)target=APP+'#add-t-'+hex(shared);
+ const go=document.getElementById('go');
+ document.getElementById('how').classList.add('hidden');
+ if(target){
+  document.getElementById('h').textContent='Sending your recipe…';
+  document.getElementById('msg').textContent='If Recipe box doesn\u2019t open by itself, tap the button.';
+  go.href=target;go.textContent='Open in Recipe box';
+  history.replaceState(null,'',location.pathname);
+  location.replace(target);
+ }else{
+  document.getElementById('h').textContent='That\u2019s too long to send';
+  document.getElementById('msg').textContent='Share the page\u2019s link instead, or copy the recipe and paste it into Recipe box.';
+ }
+}
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;document.getElementById('install').classList.remove('hidden')});
+document.getElementById('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice.catch(()=>{});ask=null;document.getElementById('install').classList.add('hidden')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
